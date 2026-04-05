@@ -62,8 +62,6 @@ Run from the project folder so textures load correctly:
 | `spear.png` | Spear weapon sprite (original pixel art) |
 | `FreeKnight_v1/` | Knight character spritesheet (CC0) |
 | `terraria-background-*.png` | Parallax background image |
-| `map_preview.html` | Interactive map visualiser |
-| `report.html` | Project report (open in browser, print to PDF) |
 
 ---
 
