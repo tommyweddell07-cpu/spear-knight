@@ -73,9 +73,10 @@ Run from the project folder so the textures load:
 
 ## Credits
 
-| Asset | Source | Licence |
-|-------|--------|---------|
+| Asset / Resource | Source | Licence |
+|-----------------|--------|---------|
 | raylib | Ramon Santamaria | zlib |
 | FreeKnight_v1 spritesheet | Free Game Assets (itch.io) | CC0 |
 | Terraria background | Re-Logic / fan art | Student project only |
 | spear.png | My own pixel art | — |
+| [The ultimate introduction to Raylib](https://www.youtube.com/watch?v=UoAsDlUwjy0) | YouTube tutorial | — |
