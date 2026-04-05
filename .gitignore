@@ -1,0 +1,10 @@
+# Compiled binary
+*.exe
+*.o
+
+# Zip archives
+*.zip
+
+# Assignment PDFs (not part of the submission code)
+B37VB Game Assessment Rubric.pdf
+SOFTWARE GAME PROJECT ASSIGNMENT 2022.pdf

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Spear Knight — B37VB Praxis Report</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, serif; font-size: 12pt; color: #111; background: #fff; }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 20mm 22mm 20mm 22mm;
+    margin: 0 auto 10mm auto;
+    border: 1px solid #ccc;
+    page-break-after: always;
+  }
+
+  h1 { font-size: 22pt; margin-bottom: 4px; }
+  h2 { font-size: 14pt; margin: 18px 0 8px 0; border-bottom: 2px solid #333; padding-bottom: 3px; }
+  h3 { font-size: 11pt; margin: 12px 0 5px 0; }
+  p  { margin-bottom: 8px; line-height: 1.55; }
+  ul { margin: 6px 0 10px 20px; line-height: 1.7; }
+
+  .subtitle { font-size: 11pt; color: #555; margin-bottom: 18px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px 0; font-size: 11pt; }
+  th { background: #2a2a2a; color: #fff; padding: 7px 10px; text-align: left; }
+  td { padding: 6px 10px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f7f7f7; }
+
+  code { font-family: Consolas, monospace; font-size: 10pt; background: #f0f0f0; padding: 1px 4px; border-radius: 3px; }
+  pre  { background: #f0f0f0; border-left: 3px solid #555; padding: 10px 14px; font-size: 9.5pt;
+         font-family: Consolas, monospace; line-height: 1.5; margin: 10px 0 14px 0; overflow-x: auto; }
+
+  /* ── State machine diagram ── */
+  .fsm {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 0; margin: 16px 0;
+  }
+  .fsm-row { display: flex; align-items: center; gap: 8px; }
+  .state {
+    background: #2a2a2a; color: #fff; border-radius: 8px;
+    padding: 8px 18px; font-size: 10pt; font-family: Consolas, monospace;
+    min-width: 130px; text-align: center;
+  }
+  .state.start { background: #1a6a1a; }
+  .state.end   { background: #8a1a1a; }
+  .arrow { font-size: 13pt; color: #555; }
+  .arrow-v { font-size: 13pt; color: #555; text-align: center; line-height: 1.2; }
+  .edge-label { font-size: 8.5pt; color: #555; font-style: italic; text-align: center; min-width: 80px; }
+  .fsm-branch { display: flex; gap: 18px; align-items: flex-start; margin-top: 0; }
+  .fsm-branch-col { display: flex; flex-direction: column; align-items: center; gap: 0; }
+
+  /* ── Architecture boxes ── */
+  .arch { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+  .arch-box {
+    border: 2px solid #333; border-radius: 6px; padding: 8px 12px;
+    min-width: 130px; font-size: 10pt;
+  }
+  .arch-box .title { font-weight: bold; font-size: 9pt; text-transform: uppercase;
+                     letter-spacing: 0.04em; color: #555; margin-bottom: 3px; }
+  .arch-box ul { margin-left: 12px; font-size: 9.5pt; }
+
+  .note { background: #fffbe6; border-left: 3px solid #e0c000; padding: 8px 12px; margin: 10px 0; font-size: 10.5pt; }
+
+  @media print {
+    .page { border: none; margin: 0; padding: 18mm 20mm; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 1 ═══ -->
+<div class="page">
+
+  <h1>Spear Knight</h1>
+  <p class="subtitle">B37VB Praxis Programming — Game Project Report &nbsp;|&nbsp; Tommy Skirving &nbsp;|&nbsp; Heriot-Watt University</p>
+
+  <h2>1. Game Overview</h2>
+  <p>
+    <strong>Spear Knight</strong> is an original vertical platformer written in C using the
+    <em>raylib</em> graphics library. Inspired by <em>Jump King</em>, the player must climb a
+    4000 × 4000-unit world from the spawn point near the bottom to the locked door at the top,
+    collecting a key along the way. The central mechanic — the <strong>spear lunge</strong> —
+    lets the player hurl themselves toward the mouse cursor at any time, turning movement and
+    combat into a single unified action.
+  </p>
+  <p>
+    The game features seven distinct platform types, a shop with three upgrades, seven patrol
+    enemies, collectible hats, a parallax scrolling background, and five game states managed
+    through a finite state machine.
+  </p>
+
+  <h2>2. How to Play</h2>
+  <p><strong>Objective:</strong> Climb to the top of the map, collect the glowing key in the lava pit, then land on the door platform to win.</p>
+
+  <h3>Controls</h3>
+  <table>
+    <tr><th>Input</th><th>Action</th></tr>
+    <tr><td><code>A</code> / <code>D</code> or Arrow Keys</td><td>Move left / right</td></tr>
+    <tr><td><code>Space</code></td><td>Jump &nbsp;(also wall-jump while hugging a wall)</td></tr>
+    <tr><td><code>Left Click</code></td><td>Spear lunge toward mouse cursor — kills enemies, recharges on ground or wall</td></tr>
+    <tr><td><code>Left Click</code> (near shop)</td><td>Enter the Traveller's Shop</td></tr>
+    <tr><td><code>C</code></td><td>Close the shop and resume</td></tr>
+    <tr><td><code>Enter</code></td><td>Confirm / restart from menu screens</td></tr>
+    <tr><td><code>R</code></td><td>Restart immediately from the game-over screen</td></tr>
+  </table>
+
+  <h3>Tips</h3>
+  <ul>
+    <li>Wall-sliding slows your fall — press <code>Space</code> while sliding to wall-jump.</li>
+    <li>Lunge diagonally upward to reach higher platforms faster.</li>
+    <li>Crumbling platforms (brown) break 1.5 seconds after you step on them.</li>
+    <li>Lava bounces you upward — use it to reach the floating key.</li>
+    <li>Enemies drop a coin on death; coins are spent in the shop.</li>
+  </ul>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 2 ═══ -->
+<div class="page">
+
+  <h2>3. State Machine</h2>
+  <p>
+    The game is controlled by a single <code>GameState</code> enum updated in the main loop.
+    There are five states; transitions are driven by key presses, game events, or player death.
+  </p>
+
+  <!-- FSM Diagram -->
+  <div class="fsm">
+
+    <div class="fsm-row">
+      <div class="state start">STATE_MENU</div>
+    </div>
+    <div class="arrow-v">↓ <span class="edge-label">Enter key</span></div>
+
+    <div class="fsm-row">
+      <div class="state">STATE_PLAYING</div>
+    </div>
+
+    <div style="display:flex; gap:40px; margin-top:6px; align-items:flex-start; justify-content:center;">
+
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div class="arrow-v">↓ <span class="edge-label">hp ≤ 0 or fall</span></div>
+        <div class="state end">STATE_GAME_OVER</div>
+        <div class="arrow-v">↓ <span class="edge-label">Enter → menu / R → restart</span></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div class="arrow-v">↓ <span class="edge-label">click shop</span></div>
+        <div class="state">STATE_SHOP</div>
+        <div class="arrow-v">↓ <span class="edge-label">C key</span></div>
+        <div style="font-size:9pt;color:#777;font-style:italic;">returns to STATE_PLAYING</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div class="arrow-v">↓ <span class="edge-label">land on door with key</span></div>
+        <div class="state end">STATE_WIN</div>
+        <div class="arrow-v">↓ <span class="edge-label">Enter → menu</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <p style="margin-top:12px;">
+    The <code>STATE_SHOP</code> state renders the world behind a darkened overlay, preserving
+    the player's position and all upgrade state. Returning to <code>STATE_PLAYING</code> is
+    instantaneous — there is no reload or re-initialisation.
+  </p>
+
+  <h3>State Machine Code Pattern</h3>
+  <pre>// main loop — update phase
+switch (state) {
+    case STATE_MENU:
+        if (IsKeyPressed(KEY_ENTER)) state = STATE_PLAYING;
+        break;
+    case STATE_PLAYING:
+        UpdatePlayer(&player, &level, dt, camera);
+        if (level.wonGame)    state = STATE_WIN;
+        if (player.hp <= 0)   state = STATE_GAME_OVER;
+        break;
+    case STATE_SHOP:
+        if (IsKeyPressed(KEY_C)) state = STATE_PLAYING;
+        break;
+    // ... STATE_GAME_OVER, STATE_WIN
+}</pre>
+
+  <p>
+    The draw phase mirrors this structure with a matching <code>switch</code>, calling the
+    appropriate draw functions per state. This separation of update and draw logic keeps the
+    main loop clean and easy to extend.
+  </p>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 3 ═══ -->
+<div class="page">
+
+  <h2>4. Code Architecture</h2>
+  <p>
+    The project is split into two files: <code>game.h</code> defines all structs, enums, and
+    constants; <code>main.c</code> contains all logic and rendering. This keeps the type
+    definitions separate from implementation without over-engineering the structure for a
+    project of this scale.
+  </p>
+
+  <div class="arch">
+    <div class="arch-box">
+      <div class="title">game.h — Types</div>
+      <ul>
+        <li>GameState enum</li>
+        <li>PlatformType enum</li>
+        <li>HatType enum</li>
+        <li>Player struct</li>
+        <li>Platform struct</li>
+        <li>Enemy struct</li>
+        <li>Coin / Hat structs</li>
+        <li>Level struct</li>
+        <li>All #define constants</li>
+      </ul>
+    </div>
+    <div class="arch-box">
+      <div class="title">main.c — Logic</div>
+      <ul>
+        <li>main() — game loop</li>
+        <li>InitPlayer / InitLevel</li>
+        <li>UpdatePlayer</li>
+        <li>ResolveCollision</li>
+        <li>UpdateLevel</li>
+        <li>FollowCamera</li>
+      </ul>
+    </div>
+    <div class="arch-box">
+      <div class="title">main.c — Rendering</div>
+      <ul>
+        <li>DrawBackground (parallax)</li>
+        <li>DrawLevel (platforms)</li>
+        <li>DrawPlayer (sprite)</li>
+        <li>DrawEnemies</li>
+        <li>DrawHUD</li>
+        <li>DrawShop / DrawMenu</li>
+        <li>DrawGameOver / DrawWin</li>
+      </ul>
+    </div>
+    <div class="arch-box">
+      <div class="title">Assets</div>
+      <ul>
+        <li>FreeKnight spritesheet</li>
+        <li>spear.png</li>
+        <li>Terraria background</li>
+        <li>map_preview.html</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Key Data Structures</h3>
+  <pre>// Player — owns all state, upgrades, and physics
+typedef struct {
+    Vector2 pos, vel;
+    bool    onGround, onWall;
+    bool    isLunging;
+    float   lungeTimer;
+    Vector2 lungeDir;
+    int     hp, maxHp, coins;
+    float   speedMult;
+    int     maxLunges, lungesLeft;
+    HatType equippedHat;
+    bool    hasKey;
+} Player;
+
+// Platform — one struct covers all 8 platform types
+typedef struct {
+    Rectangle    rect;
+    PlatformType type;
+    bool         broken;
+    float        crumbleTimer, respawnTimer;
+} Platform;</pre>
+
+  <h3>Map Layout</h3>
+  <p>
+    The world is 4000 × 4000 units with y increasing downward. The player spawns at the bottom
+    centre (y ≈ 3062) and must reach the door at the top (y = 160). The level contains:
+  </p>
+  <ul>
+    <li><strong>17 main parkour platforms</strong> (P01–P17) in a side-to-side zigzag pattern</li>
+    <li><strong>A lava pit</strong> (bottom-right) with the key floating above it</li>
+    <li><strong>A coin room</strong> (top-left) with a guarded entrance and a cowboy hat inside</li>
+    <li><strong>A trampoline route</strong> (right side) leading to the top hat</li>
+    <li><strong>Sticky walls</strong> and shortcuts offering alternate routes</li>
+    <li><strong>The Traveller's Shop</strong> — a brown tent next to spawn</li>
+  </ul>
+  <p>
+    An interactive map visualiser is included as <code>map_preview.html</code>, which renders
+    all platforms, enemies, coins, and collectibles to scale directly from the game's coordinate
+    system.
+  </p>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 4 ═══ -->
+<div class="page">
+
+  <h2>5. Key Systems</h2>
+
+  <h3>Physics Loop (delta-time)</h3>
+  <p>
+    All movement uses delta-time (<code>dt = GetFrameTime()</code>) so the game runs at the
+    same speed regardless of frame rate. Gravity (900 units/s²) is applied every frame except
+    when wall-sliding, where downward velocity is capped at 100 units/s to let the player
+    control their descent.
+  </p>
+  <pre>// Gravity applied to vertical velocity each frame
+p->vel.y += GRAVITY * dt;   // GRAVITY = 900.0f
+
+// Wall slide — cap fall speed
+if (p->onWall && !p->onGround && p->vel.y > 0.0f) {
+    p->vel.y += GRAVITY * dt;
+    if (p->vel.y > WALL_SLIDE_SPEED) p->vel.y = WALL_SLIDE_SPEED;
+}
+
+// Apply velocity to position
+p->pos.x += p->vel.x * dt;
+p->pos.y += p->vel.y * dt;</pre>
+
+  <h3>AABB Collision Resolution</h3>
+  <p>
+    After each position update, <code>ResolveCollision()</code> iterates every active platform.
+    For each overlap it calculates the penetration depth on all four sides and resolves along
+    the axis of minimum overlap — vertical for floor/ceiling hits, horizontal for walls.
+  </p>
+  <pre>float oLeft  = (pr.x + pr.width)            - pl->rect.x;
+float oRight = (pl->rect.x + pl->rect.width) - pr.x;
+float oTop   = (pr.y + pr.height)            - pl->rect.y;
+float oBot   = (pl->rect.y + pl->rect.height)- pr.y;
+
+float minH = (oLeft  < oRight) ? oLeft  : oRight;
+float minV = (oTop   < oBot  ) ? oTop   : oBot;
+
+if (minV <= minH) {
+    // Vertical hit — land on top or bump ceiling
+    if (oTop < oBot) { p->pos.y = pl->rect.y - PLAYER_H; p->onGround = true; }
+    else             { p->pos.y = pl->rect.y + pl->rect.height; p->vel.y = 0; }
+} else {
+    // Horizontal hit — push out sideways, mark wall contact
+    if (oLeft < oRight) p->pos.x = pl->rect.x - PLAYER_W;
+    else                p->pos.x = pl->rect.x + pl->rect.width;
+    p->onWall = true;
+}</pre>
+  <p>Platform-type effects (trampoline bounce, lava damage, spike instant-kill) are applied
+     inside the same loop before or instead of the push-out step.</p>
+
+  <h3>Spear Lunge</h3>
+  <p>
+    When the player left-clicks, the mouse screen position is converted to a world position
+    using raylib's <code>GetScreenToWorld2D()</code>. A normalised direction vector is
+    calculated from the player centre to the cursor, and lunge velocity is applied for a fixed
+    duration (0.19 s). The lunge recharges when the player touches the ground or a wall;
+    buying the <em>Double Lunge</em> upgrade raises <code>maxLunges</code> from 1 to 2.
+  </p>
+  <pre>Vector2 mouse = GetScreenToWorld2D(GetMousePosition(), cam);
+float dx = mouse.x - (p->pos.x + PLAYER_W / 2.0f);
+float dy = mouse.y - (p->pos.y + PLAYER_H / 2.0f);
+float len = sqrtf(dx*dx + dy*dy);
+
+p->lungeDir = (Vector2){ dx/len, dy/len };
+p->vel.x    = p->lungeDir.x * LUNGE_FORCE;       // 950 units/s
+p->vel.y    = p->lungeDir.y * LUNGE_FORCE * 0.76f;
+p->isLunging  = true;
+p->lungeTimer = LUNGE_DURATION;   // 0.19 s
+p->lungesLeft--;</pre>
+  <p>
+    The 0.76 vertical multiplier prevents purely downward lunges from being too punishing,
+    while still allowing powerful diagonal and upward lunges for traversal.
+  </p>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ PAGE 5 ═══ -->
+<div class="page">
+
+  <h2>6. Platform Types</h2>
+
+  <table>
+    <tr><th>Type</th><th>Visual</th><th>Behaviour</th></tr>
+    <tr>
+      <td><code>PLAT_NORMAL</code></td>
+      <td>Green stone with grass top strip</td>
+      <td>Standard solid platform — full friction, stops all movement on contact.</td>
+    </tr>
+    <tr>
+      <td><code>PLAT_ICE</code></td>
+      <td>Light blue with shimmer lines</td>
+      <td>Very low friction. Velocity builds gradually on ice and bleeds off slowly when no key is held (multiplied by 0.994 per frame).</td>
+    </tr>
+    <tr>
+      <td><code>PLAT_CRUMBLING</code></td>
+      <td>Brown with crack lines; flashes red when about to break</td>
+      <td>Breaks 1.5 s after the player stands on it; respawns after 10 s.</td>
+    </tr>
+    <tr>
+      <td><code>PLAT_TRAMPOLINE</code></td>
+      <td>Red with spring coil pattern</td>
+      <td>Launches the player upward with −820 units/s (−984 if falling fast). Used for the right-side route to the top hat.</td>
+    </tr>
+    <tr>
+      <td><code>PLAT_STICKY</code></td>
+      <td>Dark green with drip effect</td>
+      <td>Player adheres to the surface, slides slowly, and can wall-jump off it. Used as climbable walls and shortcuts.</td>
+    </tr>
+    <tr>
+      <td><code>PLAT_LAVA</code></td>
+      <td>Orange-red with animated bubbles</td>
+      <td>Deals 1 HP damage and bounces the player upward. 1.2 s invincibility prevents rapid damage. The key floats above the lava pit.</td>
+    </tr>
+    <tr>
+      <td><code>PLAT_SPIKE</code></td>
+      <td>Grey base with metal triangle spikes</td>
+      <td>Instant kill (sets hp to 0) on any contact. Placed in the bottom-left section to punish falling.</td>
+    </tr>
+    <tr>
+      <td><code>PLAT_DOOR</code></td>
+      <td>Gold/glowing gate with key icon</td>
+      <td>Win condition — landing on this platform while holding the key triggers STATE_WIN.</td>
+    </tr>
+  </table>
+
+  <h2>7. Third-Party Credits</h2>
+
+  <table>
+    <tr><th>Asset / Library</th><th>Author / Source</th><th>Licence</th></tr>
+    <tr>
+      <td>raylib 5.x</td>
+      <td>Ramon Santamaria (@raysan5)</td>
+      <td>zlib licence — free for any use including commercial</td>
+    </tr>
+    <tr>
+      <td>FreeKnight_v1 spritesheet</td>
+      <td>Free Game Assets (itch.io)</td>
+      <td>CC0 — public domain, no attribution required</td>
+    </tr>
+    <tr>
+      <td>Terraria background image</td>
+      <td>Re-Logic / community fan art</td>
+      <td>Used as an atmospheric backdrop in a student project only; not redistributed</td>
+    </tr>
+    <tr>
+      <td>spear.png</td>
+      <td>Original pixel art by Tommy Skirving</td>
+      <td>—</td>
+    </tr>
+  </table>
+
+  <div class="note">
+    <strong>Statement of originality:</strong> All C source code in <code>main.c</code> and
+    <code>game.h</code> was written entirely by Tommy Skirving. No code was copied from
+    tutorials, AI tools, or third-party game engines. The physics, collision, state machine,
+    lunge mechanic, level layout, and all rendering logic are original implementations.
+    Third-party assets are listed and credited above.
+  </div>
+
+  <h2>8. Compilation &amp; Running</h2>
+  <pre>gcc main.c -o spear-knight \
+    -I C:\raylib\include \
+    -L C:\raylib\lib \
+    -lraylib -lopengl32 -lgdi32 -lwinmm</pre>
+  <p>
+    Requires raylib installed at <code>C:\raylib\</code>. Run <code>spear-knight.exe</code>
+    from the project folder so texture paths resolve correctly. Tested on Windows 11 at 60 FPS.
+  </p>
+
+</div>
+
+</body>
+</html>
