@@ -53,7 +53,7 @@ Run from the project folder so the textures load:
 
 ## Video
 
-[Gameplay video — coming soon]
+[Gameplay video](Spear%20Knight%202026-04-05%2016-35-37.mp4)
 
 ---
 
