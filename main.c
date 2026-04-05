@@ -650,9 +650,28 @@ void InitLevel(Level *level) {
 
     // ── Coins ─────────────────────────────────────────────────────────────────
     AddCoin(level,  1950, 3090);   // near spawn
-    AddCoin(level,  1820, 2870);   // P01 area
-    AddCoin(level,  1400, 2710);   // P02 area
-    AddCoin(level,  3190, 3190);   // near key platform in lava pit
+    AddCoin(level,  2050, 3090);
+    AddCoin(level,  2150, 3090);
+    AddCoin(level,  1820, 2870);   // P01
+    AddCoin(level,  1880, 2870);
+    AddCoin(level,  1400, 2710);   // P02
+    AddCoin(level,  1460, 2710);
+    AddCoin(level,   860, 2550);   // P03
+    AddCoin(level,   450, 2390);   // P04
+    AddCoin(level,   750, 2230);   // P05
+    AddCoin(level,  1150, 2070);   // P06
+    AddCoin(level,  1550, 1910);   // P07
+    AddCoin(level,  2050, 1750);   // P08
+    AddCoin(level,  2450, 1590);   // P09
+    AddCoin(level,  2850, 1430);   // P10
+    AddCoin(level,  3250, 1270);   // P11
+    AddCoin(level,  3550, 1110);   // P12
+    AddCoin(level,  3250,  950);   // P13
+    AddCoin(level,  2950,  790);   // P14
+    AddCoin(level,  2550,  630);   // P15
+    AddCoin(level,  2250,  470);   // P16
+    AddCoin(level,  1950,  310);   // P17
+    AddCoin(level,  3190, 3190);   // lava pit
     AddCoin(level,   350,  380);   // coin room x4
     AddCoin(level,   540,  380);
     AddCoin(level,   730,  430);
@@ -847,12 +866,6 @@ void DrawLevel(Level *level, Player *p) {
 
             case PLAT_STICKY: {
                 DrawRectangleRec(pl->rect, (Color){ 50, 110, 20, 255 });
-                // Vertical drip lines
-                for (float dx2 = x + 10; dx2 < x + w - 5; dx2 += 14) {
-                    int dripH = (int)(h * 0.6f);
-                    DrawLine((int)dx2, (int)y, (int)dx2, (int)(y + dripH), (Color){ 80, 180, 30, 150 });
-                    DrawCircle((int)dx2, (int)(y + dripH), 3, (Color){ 80, 180, 30, 180 });
-                }
                 DrawRectangleLinesEx(pl->rect, 2, (Color){ 40, 160, 20, 255 });
                 break;
             }

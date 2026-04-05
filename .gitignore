@@ -5,6 +5,17 @@
 # Zip archives
 *.zip
 
-# Assignment PDFs (not part of the submission code)
+# Assignment brief PDFs
 B37VB Game Assessment Rubric.pdf
 SOFTWARE GAME PROJECT ASSIGNMENT 2022.pdf
+
+# Misc assets not used in game
+KnightShovel.png
+New_Diamond_Spear.webp
+Untitled-2026-03-26-1730.png
+
+# Word doc (PDF version is in repo)
+*.docx
+
+# report reference file
+report.html
