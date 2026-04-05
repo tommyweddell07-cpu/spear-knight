@@ -602,9 +602,9 @@ void InitLevel(Level *level) {
     // ── Lava pit (open top — player drops in off ground edge at x=2400) ───────
     // Walk off the green ground, fall in: ice → trampoline → key platform above
     AddPlatform(level,  2400, 3600, 1520,  200, PLAT_LAVA);    // lava floor
-    AddPlatform(level,  2420, 3460,  280,   40, PLAT_ICE);     // ice
-    AddPlatform(level,  3100, 3460,   80,   40, PLAT_TRAMPOLINE); // jump pad
-    AddPlatform(level,  3600, 3460,  320,   40, PLAT_NORMAL);  // key platform
+    AddPlatform(level,  2520, 3460,  280,   40, PLAT_ICE);     // ice
+    AddPlatform(level,  3060, 3560,  160,   40, PLAT_TRAMPOLINE); // jump pad
+    AddPlatform(level,  3500, 3460,  500,   40, PLAT_NORMAL);  // key platform
 
     // ── Right-side decorative alcoves ─────────────────────────────────────────
    
@@ -700,7 +700,7 @@ void InitLevel(Level *level) {
 
     // ── Hats ──────────────────────────────────────────────────────────────────
     AddHat(level,  950, 415, HAT_COWBOY);   // brown cowboy hat — inside coin room
-    AddHat(level, 3760,  550, HAT_TOP);     // black top hat — only reachable at peak of last trampoline bounce
+    AddHat(level, 3760,  680, HAT_TOP);     // black top hat — only reachable at peak of last trampoline bounce
 
     // ── Enemies ───────────────────────────────────────────────────────────────
     // pos.y = platform_top - ENEMY_H so they stand on the surface

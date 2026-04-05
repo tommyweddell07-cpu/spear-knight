@@ -24,7 +24,7 @@
 #define WALL_SLIDE_SPEED  100.0f   // max downward speed while wall sliding
 #define ICE_DECEL         0.994f   // velocity multiplier per frame on ice (very slippery)
 #define ICE_ACCEL         3.0f    // how quickly you build speed on ice (multiplier of spd)
-#define TRAMPOLINE_FORCE -820.0f   // upward force on trampoline bounce
+#define TRAMPOLINE_FORCE -650.0f   // upward force on trampoline bounce
 
 // ── Lunge ───────────────────────────────────────────────────────────────────
 #define LUNGE_FORCE    950.0f
